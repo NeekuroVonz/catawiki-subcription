@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --accent: #e53238;
+  --accent-hover: #c42d32;
+  --bg: #f7f7f7;
+  --card: #fff;
+  --text: #222;
+  --text-muted: #565959;
+  --border: #e5e5e5;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-accent hover:bg-accent-hover text-white font-semibold py-2 px-4 rounded transition-colors;
+  }
+  .card-hover {
+    @apply transition-shadow duration-200 hover:shadow-lg;
+  }
+}
