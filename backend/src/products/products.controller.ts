@@ -5,10 +5,19 @@ import {
   Query,
   ParseIntPipe,
   NotFoundException,
+  UseGuards,
 } from '@nestjs/common';
+import { AuthGuard } from '@nestjs/passport';
 import { ProductsService } from './products.service';
+import { SubscriptionGuard } from '../auth/guards/subscription.guard';
+
+const bypassProductsAuth = process.env.BYPASS_AUTH === 'true';
+const productsGuards = bypassProductsAuth
+  ? []
+  : [AuthGuard('jwt'), SubscriptionGuard];
 
 @Controller('products')
+@UseGuards(...productsGuards)
 export class ProductsController {
   constructor(private readonly productsService: ProductsService) {}
 

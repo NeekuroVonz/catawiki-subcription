@@ -1,7 +1,9 @@
-import { Suspense } from 'react';
+import { redirect } from 'next/navigation';
+import { cookies } from 'next/headers';
 import { fetchProducts, ApiConnectionError } from '@/lib/api';
+import { fetchMe } from '@/lib/auth';
+import { isAuthBypassed } from '@/lib/bypass';
 import { ProductCard } from '@/components/ProductCard';
-import { SearchBar } from '@/components/SearchBar';
 import Link from 'next/link';
 
 interface PageProps {
@@ -9,6 +11,15 @@ interface PageProps {
 }
 
 export default async function HomePage({ searchParams }: PageProps) {
+  const cookieStore = await cookies();
+  const token = cookieStore.get('token')?.value;
+  const bypass = isAuthBypassed();
+  if (!bypass) {
+    const session = await fetchMe(token);
+    if (!session) redirect('/login');
+    if (session.user.subscriptionStatus !== 'active') redirect('/subscribe');
+  }
+
   const params = await searchParams;
   const page = Math.max(1, parseInt(params.page ?? '1', 10));
   const search = params.search ?? undefined;
@@ -16,7 +27,7 @@ export default async function HomePage({ searchParams }: PageProps) {
 
   let data;
   try {
-    data = await fetchProducts(page, 24, search, activeOnly);
+    data = await fetchProducts(page, 24, search, activeOnly, token);
   } catch (err) {
     if (err instanceof ApiConnectionError) {
       return (
@@ -34,13 +45,10 @@ export default async function HomePage({ searchParams }: PageProps) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <h1 className="text-2xl font-bold text-neutral-900">
+      <div>
+        <h1 className="text-xl sm:text-2xl font-normal text-neutral-900">
           {search ? `Results for "${search}"` : 'All listings'}
         </h1>
-        <Suspense fallback={null}>
-          <SearchBar />
-        </Suspense>
       </div>
 
       <div className="flex gap-2 text-sm">

@@ -67,11 +67,18 @@ export interface ProductsListResponse {
   totalPages: number;
 }
 
+function authHeaders(token?: string): HeadersInit {
+  const headers: HeadersInit = {};
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+  return headers;
+}
+
 export async function fetchProducts(
   page = 1,
   pageSize = 24,
   search?: string,
-  activeOnly?: boolean
+  activeOnly?: boolean,
+  token?: string
 ): Promise<ProductsListResponse> {
   const params = new URLSearchParams();
   params.set('page', String(page));
@@ -80,7 +87,11 @@ export async function fetchProducts(
   if (activeOnly) params.set('activeOnly', 'true');
   const url = `${API_BASE}/products?${params}`;
   try {
-    const res = await fetch(url, { cache: 'no-store' });
+    const res = await fetch(url, {
+      cache: 'no-store',
+      credentials: 'include',
+      headers: authHeaders(token),
+    });
     if (!res.ok) throw new Error(`Failed to fetch products: ${res.status}`);
     return res.json();
   } catch (err) {
@@ -99,10 +110,14 @@ export async function fetchProducts(
   }
 }
 
-export async function fetchProduct(id: string): Promise<ProductDetail> {
+export async function fetchProduct(id: string, token?: string): Promise<ProductDetail> {
   const url = `${API_BASE}/products/${id}`;
   try {
-    const res = await fetch(url, { cache: 'no-store' });
+    const res = await fetch(url, {
+      cache: 'no-store',
+      credentials: 'include',
+      headers: authHeaders(token),
+    });
     if (!res.ok) throw new Error('Product not found');
     return res.json();
   } catch (err) {

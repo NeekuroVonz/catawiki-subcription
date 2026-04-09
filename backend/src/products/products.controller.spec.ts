@@ -1,7 +1,12 @@
 import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import { AuthGuard } from '@nestjs/passport';
 import { ProductsController } from './products.controller';
 import { ProductsService } from './products.service';
+import { SubscriptionGuard } from '../auth/guards/subscription.guard';
+
+const mockUser = { id: 1, email: 'test@test.com', subscriptionStatus: 'active', currentPeriodEnd: null };
+const passGuard = { canActivate: (ctx: any) => { ctx.switchToHttp().getRequest().user = mockUser; return true; } };
 
 const mockListResponse = {
   items: [
@@ -63,7 +68,12 @@ describe('ProductsController', () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [ProductsController],
       providers: [{ provide: ProductsService, useValue: mockService }],
-    }).compile();
+    })
+      .overrideGuard(AuthGuard('jwt'))
+      .useValue(passGuard)
+      .overrideGuard(SubscriptionGuard)
+      .useValue(passGuard)
+      .compile();
 
     controller = module.get<ProductsController>(ProductsController);
     service = module.get(ProductsService);

@@ -21,15 +21,15 @@ export function SearchBar() {
   );
 
   return (
-    <form onSubmit={submit} className="flex gap-2 max-w-xl">
+    <form onSubmit={submit} className="flex w-full gap-0 rounded-full border-2 border-neutral-900 overflow-hidden bg-white shadow-inner focus-within:ring-2 focus-within:ring-ebay-blue/30 focus-within:border-ebay-blue">
       <input
         type="search"
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="Search by title, subtitle, or seller..."
-        className="flex-1 rounded-lg border border-neutral-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent"
+        placeholder="Search for anything"
+        className="flex-1 min-w-0 border-0 px-4 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-500 focus:outline-none focus:ring-0"
       />
-      <button type="submit" className="btn-primary whitespace-nowrap">
+      <button type="submit" className="btn-primary shrink-0 rounded-none rounded-r-full px-6 sm:px-8">
         Search
       </button>
     </form>

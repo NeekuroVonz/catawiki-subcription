@@ -13,8 +13,16 @@ const config: Config = {
         mono: ['var(--font-geist-mono)', 'monospace'],
       },
       colors: {
-        accent: { DEFAULT: '#e53238', hover: '#c42d32' },
+        accent: { DEFAULT: '#3665F3', hover: '#2B51C6' },
         neutral: { 850: '#1a1a1a', 950: '#0d0d0d' },
+        ebay: {
+          blue: '#3665F3',
+          'blue-dark': '#2B51C6',
+          yellow: '#FFCC00',
+          'yellow-hover': '#E6B800',
+          border: '#E5E5E5',
+          footer: '#414141',
+        },
       },
     },
   },

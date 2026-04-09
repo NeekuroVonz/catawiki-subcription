@@ -17,8 +17,8 @@ export function ProductCard({ product }: { product: ProductListItem }) {
   const ended = !product.is_active || product.is_sold;
 
   const cardClassName = clsx(
-    'block bg-white rounded-lg border border-neutral-200 overflow-hidden',
-    !ended && 'card-hover shadow-sm',
+    'block bg-white rounded-md border border-neutral-200 overflow-hidden',
+    !ended && 'card-hover',
     ended && 'cursor-default opacity-90'
   );
 
@@ -48,7 +48,7 @@ export function ProductCard({ product }: { product: ProductListItem }) {
         )}
       </div>
       <div className="p-3">
-        <h3 className="font-medium text-neutral-900 line-clamp-2 text-sm min-h-[2.5rem]">
+        <h3 className="font-normal text-accent line-clamp-2 text-sm min-h-[2.5rem] leading-snug hover:underline">
           {product.product_title}
         </h3>
         {product.product_subtitle && (
@@ -57,7 +57,7 @@ export function ProductCard({ product }: { product: ProductListItem }) {
           </p>
         )}
         <div className="mt-2 flex items-baseline justify-between gap-2">
-          <span className="text-accent font-bold text-lg">
+          <span className="text-neutral-900 font-bold text-lg">
             {formatPrice(product.current_bid_amount ?? product.min_bid_amount)}
           </span>
           {!ended && (

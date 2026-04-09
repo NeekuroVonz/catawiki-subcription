@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AuthModule } from './auth/auth.module';
+import { SubscriptionModule } from './subscription/subscription.module';
 import { ProductsModule } from './products/products.module';
 
 @Module({
@@ -14,8 +16,10 @@ import { ProductsModule } from './products/products.module';
       password: process.env.MYSQL_PASSWORD || '',
       database: process.env.MYSQL_DATABASE || 'catawiki',
       entities: [__dirname + '/**/*.entity{.ts,.js}'],
-      synchronize: false, // you already have the products table; do not alter schema
+      synchronize: false,
     }),
+    AuthModule,
+    SubscriptionModule,
     ProductsModule,
   ],
 })

@@ -1,7 +1,10 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
+import { cookies } from 'next/headers';
 import { fetchProduct, formatPrice, formatDate, timeLeft, ApiConnectionError } from '@/lib/api';
 import type { BiddingHistoryEntry } from '@/lib/api';
+import { fetchMe } from '@/lib/auth';
+import { isAuthBypassed } from '@/lib/bypass';
 import { ProductGallery } from '@/components/ProductGallery';
 
 interface PageProps {
@@ -9,10 +12,19 @@ interface PageProps {
 }
 
 export default async function ProductPage({ params }: PageProps) {
+  const cookieStore = await cookies();
+  const token = cookieStore.get('token')?.value;
+  const bypass = isAuthBypassed();
+  if (!bypass) {
+    const session = await fetchMe(token);
+    if (!session) redirect('/login');
+    if (session.user.subscriptionStatus !== 'active') redirect('/subscribe');
+  }
+
   const { id } = await params;
   let product;
   try {
-    product = await fetchProduct(id);
+    product = await fetchProduct(id, token);
   } catch (err) {
     if (err instanceof ApiConnectionError) {
       return (
@@ -45,13 +57,13 @@ export default async function ProductPage({ params }: PageProps) {
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
-      <nav className="text-sm text-neutral-500">
-        <Link href="/" className="hover:text-accent">
-          ← All listings
+      <nav className="text-sm text-ebay-blue">
+        <Link href="/" className="hover:underline">
+          ← Back to all listings
         </Link>
       </nav>
 
-      <div className="bg-white rounded-xl border border-neutral-200 overflow-hidden shadow-sm">
+      <div className="bg-white rounded-md border border-neutral-200 overflow-hidden shadow-sm">
         <div className="grid md:grid-cols-2 gap-6 p-6">
           {/* Gallery */}
           <ProductGallery
@@ -62,17 +74,17 @@ export default async function ProductPage({ params }: PageProps) {
 
           {/* Info */}
           <div>
-            <h1 className="text-2xl font-bold text-neutral-900 leading-tight">
+            <h1 className="text-xl sm:text-2xl font-normal text-neutral-900 leading-tight">
               {product.product_title}
             </h1>
             {product.product_subtitle && (
               <p className="text-neutral-600 mt-1">{product.product_subtitle}</p>
             )}
 
-            <div className="mt-6 p-4 bg-neutral-50 rounded-lg space-y-3">
+            <div className="mt-6 p-4 bg-neutral-50 rounded-md border border-neutral-100 space-y-3">
               <div className="flex justify-between items-baseline">
                 <span className="text-neutral-600">Current bid</span>
-                <span className="text-2xl font-bold text-accent">
+                <span className="text-2xl font-bold text-neutral-900">
                   {formatPrice(product.current_bid_amount ?? product.min_bid_amount)}
                 </span>
               </div>
@@ -111,9 +123,9 @@ export default async function ProductPage({ params }: PageProps) {
                 href={product.product_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-6 inline-block btn-primary"
+                className="mt-6 inline-block btn-primary no-underline"
               >
-                View on Catawiki →
+                View original listing →
               </a>
             )}
           </div>
